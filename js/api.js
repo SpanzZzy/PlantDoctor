@@ -45,8 +45,8 @@ window.PlantDoctorAPI = (() => {
       return file;
     }
 
-    const MAX_DIMENSION = 1024;
-    const TARGET_BYTES = 450 * 1024;
+    const TARGET_BYTES = 50 * 1024; // 50 KB max
+    let maxDim = 800;
 
     const img = await new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file);
@@ -62,29 +62,37 @@ window.PlantDoctorAPI = (() => {
       image.src = url;
     });
 
-    let { width, height } = img;
-    if (width > MAX_DIMENSION || height > MAX_DIMENSION) {
-      if (width >= height) {
-        height = Math.round((height * MAX_DIMENSION) / width);
-        width = MAX_DIMENSION;
-      } else {
-        width = Math.round((width * MAX_DIMENSION) / height);
-        height = MAX_DIMENSION;
-      }
-    }
-
     const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
     const ctx = canvas.getContext("2d");
-    ctx.drawImage(img, 0, 0, width, height);
+    let blob = null;
 
-    const toBlob = (quality) =>
-      new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+    // Step down dimensions and JPEG quality until <= 50 KB
+    for (const dim of [800, 640, 480, 360]) {
+      let { width, height } = img;
+      if (width > dim || height > dim) {
+        if (width >= height) {
+          height = Math.round((height * dim) / width);
+          width = dim;
+        } else {
+          width = Math.round((width * dim) / height);
+          height = dim;
+        }
+      }
+      canvas.width = width;
+      canvas.height = height;
+      ctx.drawImage(img, 0, 0, width, height);
 
-    let blob = await toBlob(0.72);
-    if (blob && blob.size > TARGET_BYTES) {
-      blob = await toBlob(0.52);
+      for (const quality of [0.65, 0.45, 0.3]) {
+        blob = await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/jpeg", quality)
+        );
+        if (blob && blob.size <= TARGET_BYTES) {
+          break;
+        }
+      }
+      if (blob && blob.size <= TARGET_BYTES) {
+        break;
+      }
     }
 
     if (!blob) return file;
