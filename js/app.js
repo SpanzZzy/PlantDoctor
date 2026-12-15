@@ -87,11 +87,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!selectedFile) return;
 
     UI.clearUploadError();
-    UI.setLoadingState(true);
+    UI.setLoadingState(true, "Optimizing image for fast analysis...");
+
+    const stageTimer1 = setTimeout(() => {
+      UI.updateLoadingStatus("AI is inspecting leaf & plant health...");
+    }, 2500);
+
+    const stageTimer2 = setTimeout(() => {
+      UI.updateLoadingStatus("Preparing your diagnosis...");
+    }, 8000);
 
     try {
       const apiKey = byokInput ? byokInput.value : "";
-      const result = await API.analyzePlantFile(selectedFile, apiKey);
+      const result = await API.analyzePlantFile(selectedFile, apiKey, (stage) => {
+        UI.updateLoadingStatus(stage);
+      });
 
       if (result.isPlantContent && result.summaryOfPlantLeaf) {
         UI.renderPlantSummary(result.summaryOfPlantLeaf);
@@ -104,6 +114,8 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       UI.renderErrorState(error.message || "Something went wrong. Please try again.");
     } finally {
+      clearTimeout(stageTimer1);
+      clearTimeout(stageTimer2);
       UI.setLoadingState(false);
     }
   });

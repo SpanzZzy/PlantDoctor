@@ -103,7 +103,7 @@ window.PlantDoctorUI = (() => {
     els.resetBtn.classList.add("hidden");
   }
 
-  function setLoadingState(isLoading) {
+  function setLoadingState(isLoading, statusText = "Dr. Murphy is examining your upload...") {
     els.analyzeBtn.disabled = isLoading;
     els.analyzeBtn.textContent = isLoading ? "Analyzing..." : "Ask Dr. Murphy";
 
@@ -113,10 +113,17 @@ window.PlantDoctorUI = (() => {
       els.summaryContent.innerHTML = `
         <div class="summary-loading">
           <div class="spinner" aria-hidden="true"></div>
-          <p><strong>Dr. Murphy is examining your upload...</strong></p>
-          <p class="card__hint">This usually takes just a few seconds.</p>
+          <p><strong id="loading-status-text">${escapeHtml(statusText)}</strong></p>
+          <p class="card__hint">Please wait while we process your plant.</p>
         </div>
       `;
+    }
+  }
+
+  function updateLoadingStatus(statusText) {
+    const el = document.getElementById("loading-status-text");
+    if (el) {
+      el.textContent = statusText;
     }
   }
 
@@ -274,6 +281,7 @@ window.PlantDoctorUI = (() => {
     showFilePreview,
     clearFilePreview,
     setLoadingState,
+    updateLoadingStatus,
     renderIdleSummary,
     renderPlantSummary,
     renderNonPlantMessage,
