@@ -236,6 +236,7 @@ app.post("/api/v1/analyze", upload.single("file"), async (req, res) => {
         code: "GEMINI_API_ERROR",
         message:
           "Dr. Murphy could not analyze the file right now. Please try again.",
+        details: err.message,
       },
     });
   }
@@ -278,6 +279,10 @@ app.use((err, req, res, next) => {
 // ==========================================
 // 7. START SERVER
 // ==========================================
-app.listen(PORT, () => {
-  console.log(`Plant Doctor ("Ask Dr. Murphy") running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Plant Doctor ("Ask Dr. Murphy") running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

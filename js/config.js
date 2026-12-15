@@ -5,7 +5,7 @@
 window.PLANT_DOCTOR_CONFIG = {
   // Leave empty ("") if frontend and backend are served from the same origin.
   // Example for local Express backend: "http://localhost:3000"
-  API_BASE_URL: "",
+  API_BASE_URL: "https://plant-doctor-api-mb23.onrender.com",
 
   // Endpoint defined in the Frontend & Backend Contract (v2.0)
   ANALYZE_ENDPOINT: "/api/v1/analyze",
