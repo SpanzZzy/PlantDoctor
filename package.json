@@ -1,0 +1,27 @@
+{
+  "name": "plant-doctor",
+  "version": "1.0.0",
+  "description": "Plant Doctor is a full-stack web/mobile application that diagnoses plant health from leaf and plant images. Users can upload a photo (`JPG`, `PNG`, `WEBP`) or capture a live picture via their device camera. The backend leverages the **Google Gemini Multimodal API** (with Structured Outputs and Grounding) to analyze the image and return actionable diagnostics across three distinct categories:",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SpanzZzy/PlantDoctor.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/SpanzZzy/PlantDoctor/issues"
+  },
+  "homepage": "https://github.com/SpanzZzy/PlantDoctor#readme",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "multer": "^2.5.0"
+  }
+}
