@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
@@ -9,9 +10,16 @@ const PORT = process.env.PORT || 3000;
 // ==========================================
 // 1. CONFIGURATION (Easy to edit & debug)
 // ==========================================
-const NVIDIA_API_KEY =
-  process.env.NVIDIA_API_KEY ||
-  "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";
+/**
+ * Resolves the NVIDIA API key using BYOK (request header or body) first,
+ * falling back to NVIDIA_API_KEY from .env.
+ */
+function resolveApiKey(req) {
+  const headerKey = req.headers["x-api-key"];
+  const bodyKey = req.body?.apiKey;
+  const byokKey = typeof headerKey === "string" ? headerKey.trim() : typeof bodyKey === "string" ? bodyKey.trim() : "";
+  return byokKey || process.env.NVIDIA_API_KEY || "";
+}
 
 const NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 const NVIDIA_VISION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
@@ -55,7 +63,7 @@ const upload = multer({
 // ==========================================
 // 4. HELPER: CALL NVIDIA VISION API
 // ==========================================
-async function analyzeWithNvidiaAI(fileBuffer, mimeType, fileName) {
+async function analyzeWithNvidiaAI(fileBuffer, mimeType, fileName, apiKey) {
   const systemPrompt = `You are Dr. Murphy, an expert plant pathologist and botanist.
 Analyze the uploaded plant/leaf image and respond ONLY with valid JSON (no markdown, no extra text).
 
@@ -132,7 +140,7 @@ If the image DOES contain a plant or leaf, return:
   const response = await fetch(NVIDIA_API_URL, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${NVIDIA_API_KEY}`,
+      Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
@@ -191,7 +199,19 @@ app.post("/api/v1/analyze", upload.single("file"), async (req, res) => {
       `[Analyze] Processing ${originalname} (${mimetype}, ${size} bytes)...`
     );
 
-    const aiResult = await analyzeWithNvidiaAI(buffer, mimetype, originalname);
+    const apiKey = resolveApiKey(req);
+    if (!apiKey) {
+      return res.status(401).json({
+        ok: false,
+        error: {
+          code: "MISSING_API_KEY",
+          message:
+            "No NVIDIA API key provided. Enter your own key (BYOK) or set NVIDIA_API_KEY in .env.",
+        },
+      });
+    }
+
+    const aiResult = await analyzeWithNvidiaAI(buffer, mimetype, originalname, apiKey);
 
     return res.status(200).json({
       ok: true,

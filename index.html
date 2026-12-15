@@ -141,6 +141,20 @@
             </button>
           </div>
 
+          <!-- Optional BYOK (Bring Your Own Key) -->
+          <div class="byok-field">
+            <label for="byok-input" class="byok-field__label">
+              API Key (BYOK — optional)
+            </label>
+            <input
+              type="password"
+              id="byok-input"
+              class="byok-field__input"
+              placeholder="nvapi-... (leave blank to use server .env)"
+              autocomplete="off"
+            />
+          </div>
+
           <div class="upload-submit">
             <button type="button" id="analyze-btn" class="btn btn--primary btn--full" disabled>
               Ask Dr. Murphy

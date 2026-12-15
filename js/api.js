@@ -37,9 +37,10 @@ window.PlantDoctorAPI = (() => {
   /**
    * Sends the plant image or PDF to POST /api/v1/analyze.
    * @param {File} file
+   * @param {string} [apiKey] Optional BYOK key
    * @returns {Promise<object>} AnalyzeSuccessResponse
    */
-  async function analyzePlantFile(file) {
+  async function analyzePlantFile(file, apiKey = "") {
     const config = getConfig();
 
     if (config.USE_MOCK_DATA) {
@@ -52,9 +53,15 @@ window.PlantDoctorAPI = (() => {
       formData.append("assistantName", config.ASSISTANT_NAME);
     }
 
+    const headers = {};
+    if (apiKey && apiKey.trim()) {
+      headers["x-api-key"] = apiKey.trim();
+    }
+
     const url = `${config.API_BASE_URL}${config.ANALYZE_ENDPOINT}`;
     const response = await fetch(url, {
       method: "POST",
+      headers,
       body: formData,
     });
 

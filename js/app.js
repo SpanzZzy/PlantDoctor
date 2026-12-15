@@ -18,6 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const cameraBtn = document.getElementById("camera-btn");
   const analyzeBtn = document.getElementById("analyze-btn");
   const resetBtn = document.getElementById("reset-btn");
+  const byokInput = document.getElementById("byok-input");
 
   const termsOpenBtn = document.getElementById("terms-open-btn");
   const termsCloseBtn = document.getElementById("terms-close-btn");
@@ -89,7 +90,8 @@ document.addEventListener("DOMContentLoaded", () => {
     UI.setLoadingState(true);
 
     try {
-      const result = await API.analyzePlantFile(selectedFile);
+      const apiKey = byokInput ? byokInput.value : "";
+      const result = await API.analyzePlantFile(selectedFile, apiKey);
 
       if (result.isPlantContent && result.summaryOfPlantLeaf) {
         UI.renderPlantSummary(result.summaryOfPlantLeaf);
