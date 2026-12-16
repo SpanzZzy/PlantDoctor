@@ -22,7 +22,7 @@ function resolveApiKey(req) {
 }
 
 const NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
-const NVIDIA_VISION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
+const NVIDIA_VISION_MODEL = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning";
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 const ALLOWED_MIME_TYPES = [
@@ -93,6 +93,8 @@ If the image DOES contain a plant or leaf, return:
     "basicInformation": {
       "plantName": "Common plant name",
       "scientificName": "Scientific name",
+      "hindiName": "Hindi name (or '—' if unknown)",
+      "marathiName": "Marathi name (or '—' if unknown)",
       "leafSummary": "Short summary of the plant species or leaf characteristics.",
       "conditionLabel": "Healthy" | "Needs Attention" | "Critical"
     },
@@ -150,7 +152,7 @@ If the image DOES contain a plant or leaf, return:
         { role: "user", content: userContent },
       ],
       temperature: 0.2,
-      max_tokens: 1024,
+      max_tokens: 8192,
     }),
   });
 

@@ -223,6 +223,14 @@ window.PlantDoctorUI = (() => {
               <dt class="info-grid__label">Scientific Name</dt>
               <dd class="info-grid__value"><em>${escapeHtml(basicInformation?.scientificName || "—")}</em></dd>
             </div>
+            <div>
+              <dt class="info-grid__label">Hindi Name</dt>
+              <dd class="info-grid__value">${escapeHtml(basicInformation?.hindiName || "—")}</dd>
+            </div>
+            <div>
+              <dt class="info-grid__label">Marathi Name</dt>
+              <dd class="info-grid__value">${escapeHtml(basicInformation?.marathiName || "—")}</dd>
+            </div>
             <div class="info-grid__full">
               <dt class="info-grid__label">Leaf Summary</dt>
               <dd class="info-grid__value">${escapeHtml(basicInformation?.leafSummary || "—")}</dd>
