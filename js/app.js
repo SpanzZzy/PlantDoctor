@@ -47,7 +47,80 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   browseBtn.addEventListener("click", () => fileInput.click());
-  cameraBtn.addEventListener("click", () => cameraInput.click());
+  cameraBtn.addEventListener("click", async () => {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      cameraInput.click();
+      return;
+    }
+
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+      });
+    } catch (err) {
+      UI.showError("Camera access was denied or is unavailable.");
+      return;
+    }
+
+    const overlay = document.createElement("div");
+    overlay.style.cssText =
+      "position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;";
+
+    const modal = document.createElement("div");
+    modal.style.cssText =
+      "background:#fff;border-radius:12px;padding:16px;max-width:480px;width:100%;display:flex;flex-direction:column;gap:12px;";
+
+    const video = document.createElement("video");
+    video.autoplay = true;
+    video.playsInline = true;
+    video.srcObject = stream;
+    video.style.cssText = "width:100%;border-radius:8px;background:#000;";
+
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex;gap:8px;justify-content:flex-end;";
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn btn--secondary";
+    cancelBtn.textContent = "Cancel";
+
+    const captureBtn = document.createElement("button");
+    captureBtn.type = "button";
+    captureBtn.className = "btn btn--primary";
+    captureBtn.textContent = "Capture Photo";
+
+    function closeCamera() {
+      stream.getTracks().forEach((track) => track.stop());
+      overlay.remove();
+    }
+
+    cancelBtn.addEventListener("click", closeCamera);
+    captureBtn.addEventListener("click", () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            const file = new File([blob], `camera_${Date.now()}.jpg`, {
+              type: "image/jpeg",
+            });
+            handleFileSelection(file);
+          }
+          closeCamera();
+        },
+        "image/jpeg",
+        0.92
+      );
+    });
+
+    actions.append(cancelBtn, captureBtn);
+    modal.append(video, actions);
+    overlay.append(modal);
+    document.body.appendChild(overlay);
+  });
 
   dropzone.addEventListener("click", () => fileInput.click());
   dropzone.addEventListener("keydown", (event) => {
